@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Alerts</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <h2>🏗️ Construction Site Monitor</h2>
+  <a href="index.html">Dashboard</a>
+  <a href="workers.html">Workers</a>
+  <a href="alerts.html">Alerts</a>
+</nav>
+
+<div class="content">
+  <h2 class="page-title">🚨 Alerts</h2>
+
+  <div class="form-box">
+    <input type="number" id="workerId" placeholder="Worker ID">
+    <input type="number" id="zoneId" placeholder="Zone ID">
+    <input type="text" id="alertMessage" placeholder="Alert Message">
+    <select id="severity">
+      <option value="LOW">LOW</option>
+      <option value="MEDIUM">MEDIUM</option>
+      <option value="HIGH">HIGH</option>
+    </select>
+    <button onclick="addAlert()">Add Alert</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Worker ID</th>
+        <th>Zone ID</th>
+        <th>Message</th>
+        <th>Severity</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="alert-table"></tbody>
+  </table>
+</div>
+
+<script>
+  function loadAlerts() {
+    fetch('http://localhost:8080/api/alerts')
+      .then(r => r.json())
+      .then(data => {
+        const table = document.getElementById('alert-table');
+        table.innerHTML = '';
+        data.forEach(a => {
+          table.innerHTML += `
+            <tr>
+              <td>${a.id}</td>
+              <td>${a.workerId}</td>
+              <td>${a.zoneId}</td>
+              <td>${a.alertMessage}</td>
+              <td class="${a.severity}">${a.severity}</td>
+              <td><button class="btn-delete" onclick="deleteAlert(${a.id})">Delete</button></td>
+            </tr>`;
+        });
+      });
+  }
+
+  function addAlert() {
+    const alert = {
+      workerId: document.getElementById('workerId').value,
+      zoneId: document.getElementById('zoneId').value,
+      alertMessage: document.getElementById('alertMessage').value,
+      severity: document.getElementById('severity').value,
+      alertTime: new Date().toISOString()
+    };
+    fetch('http://localhost:8080/api/alerts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(alert)
+    }).then(() => loadAlerts());
+  }
+
+  function deleteAlert(id) {
+    fetch(`http://localhost:8080/api/alerts/${id}`, {
+      method: 'DELETE'
+    }).then(() => loadAlerts());
+  }
+
+  loadAlerts();
+</script>
+
+</body>
+</html>

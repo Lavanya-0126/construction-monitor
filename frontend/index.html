@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Construction Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <h2>🏗️ Construction Site Monitor</h2>
+  <a href="index.html">Dashboard</a>
+  <a href="workers.html">Workers</a>
+  <a href="alerts.html">Alerts</a>
+</nav>
+
+<div class="cards">
+  <div class="card">
+    <h3>Total Workers</h3>
+    <p id="wcount">...</p>
+  </div>
+  <div class="card">
+    <h3>Total Zones</h3>
+    <p id="zcount">...</p>
+  </div>
+  <div class="card">
+    <h3>Total Equipment</h3>
+    <p id="ecount">...</p>
+  </div>
+  <div class="card">
+    <h3>Total Alerts</h3>
+    <p id="acount">...</p>
+  </div>
+</div>
+
+<script>
+  fetch('http://localhost:8080/api/workers')
+    .then(r => r.json())
+    .then(d => document.getElementById('wcount').innerText = d.length);
+
+  fetch('http://localhost:8080/api/zones')
+    .then(r => r.json())
+    .then(d => document.getElementById('zcount').innerText = d.length);
+
+  fetch('http://localhost:8080/api/equipment')
+    .then(r => r.json())
+    .then(d => document.getElementById('ecount').innerText = d.length);
+
+  fetch('http://localhost:8080/api/alerts')
+    .then(r => r.json())
+    .then(d => document.getElementById('acount').innerText = d.length);
+</script>
+
+</body>
+</html>

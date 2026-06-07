@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Workers</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <h2>🏗️ Construction Site Monitor</h2>
+  <a href="index.html">Dashboard</a>
+  <a href="workers.html">Workers</a>
+  <a href="alerts.html">Alerts</a>
+</nav>
+
+<div class="content">
+  <h2 class="page-title">👷 Workers</h2>
+
+  <div class="form-box">
+    <input type="text" id="name" placeholder="Name">
+    <input type="text" id="role" placeholder="Role">
+    <input type="text" id="phone" placeholder="Phone">
+    <select id="status">
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <button onclick="addWorker()">Add Worker</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="worker-table"></tbody>
+  </table>
+</div>
+
+<script>
+  function loadWorkers() {
+    fetch('http://localhost:8080/api/workers')
+      .then(r => r.json())
+      .then(data => {
+        const table = document.getElementById('worker-table');
+        table.innerHTML = '';
+        data.forEach(w => {
+          table.innerHTML += `
+            <tr>
+              <td>${w.id}</td>
+              <td>${w.name}</td>
+              <td>${w.role}</td>
+              <td>${w.phone}</td>
+              <td>${w.status}</td>
+              <td><button class="btn-delete" onclick="deleteWorker(${w.id})">Delete</button></td>
+            </tr>`;
+        });
+      });
+  }
+
+  function addWorker() {
+    const worker = {
+      name: document.getElementById('name').value,
+      role: document.getElementById('role').value,
+      phone: document.getElementById('phone').value,
+      status: document.getElementById('status').value
+    };
+    fetch('http://localhost:8080/api/workers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(worker)
+    }).then(() => loadWorkers());
+  }
+
+  function deleteWorker(id) {
+    fetch(`http://localhost:8080/api/workers/${id}`, {
+      method: 'DELETE'
+    }).then(() => loadWorkers());
+  }
+
+  loadWorkers();
+</script>
+
+</body>
+</html>
